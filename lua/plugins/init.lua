@@ -149,5 +149,15 @@ return {
   {
     "sindrets/diffview.nvim",
     cmd = { "DiffviewOpen", "DiffviewFileHistory" },
+    keys = {
+      {
+        "<leader>gv",
+        function()
+          local is_diffview_open = require("diffview.lib").get_current_view() ~= nil
+          vim.cmd(is_diffview_open and "DiffviewClose" or "DiffviewOpen")
+        end,
+        desc = "Git Diffview (toggle)",
+      },
+    },
   },
 }
