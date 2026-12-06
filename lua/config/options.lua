@@ -3,3 +3,5 @@
 -- Add any additional options here
 
 vim.g.root_spec = { "cwd" }
+
+vim.filetype.add({ pattern = { [".*%.j2"] = "jinja" } })
