@@ -4,4 +4,11 @@
 
 vim.g.root_spec = { "cwd" }
 
-vim.filetype.add({ pattern = { [".*%.j2"] = "jinja" } })
+-- Templates like `config.yaml.j2` get the filetype of `config.yaml`.
+vim.filetype.add({
+  pattern = {
+    [".*%.j2"] = function(path)
+      return vim.filetype.match({ filename = path:gsub("%.j2$", "") }) or "jinja"
+    end,
+  },
+})
