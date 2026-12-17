@@ -32,6 +32,51 @@ return {
       lazygit = {
         win = { width = 0.97, height = 0.97 },
       },
+      picker = {
+        sources = {
+          projects = {
+            max_depth = 3,
+            -- fd 9.0 skips .git folders, so list the repos explicitly, on every open to catch new worktrees
+            config = function(opts)
+              opts.projects = vim.tbl_map(
+                vim.fs.dirname,
+                vim.fn.globpath(
+                  "~/.dotfiles,~/.dotfiles/.config/nvim,~/.dotfiles/.local/bin/cb,~/projects/*,~/projects/.github,~/projects/*/*,~/projects/*/*/*,~/projects/*/*/*/*,~/projects/*/.github",
+                  ".git",
+                  true,
+                  true
+                )
+              )
+              return opts
+            end,
+            -- The default format shortens every repo to its last folder, so all worktrees read "main"
+            format = function(item)
+              local parent_dir, repo_name = vim.fn.fnamemodify(item.file, ":~"):match("^(.*/)(.+)$")
+              return {
+                { "󰉋 ", "SnacksPickerDirectory" },
+                { parent_dir, "SnacksPickerDir" },
+                { repo_name, "SnacksPickerDirectory" },
+              }
+            end,
+            -- Closest first: rank repos by how many leading folders they share with the cwd
+            transform = function(item, ctx)
+              local current_dir = ctx.filter.cwd
+              if item.file == current_dir then
+                return
+              end
+              local current_parts = vim.split(current_dir, "/")
+              local shared_count = 0
+              for index, part in ipairs(vim.split(item.file, "/")) do
+                if part ~= current_parts[index] then
+                  break
+                end
+                shared_count = shared_count + 1
+              end
+              item.score_add = shared_count * 10 -- outweighs the frecency bonus (max 8)
+            end,
+          },
+        },
+      },
     },
   },
 
